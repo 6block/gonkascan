@@ -320,6 +320,16 @@ class TokenMetadata(BaseModel):
     channel_id: Optional[str] = None
 
 
+class WrappedTokenBalance(BaseModel):
+    """Bridged CW20 token held on Gonka (wrapped_token_balances endpoint)"""
+    symbol: str
+    balance: str
+    decimals: int
+    formatted_balance: str
+    origin_chain: str
+    origin_contract: str
+    wrapped_contract: str
+
 class AssetsResponse(BaseModel):
     address: str
     balances: List[BalanceInfo]
@@ -327,6 +337,7 @@ class AssetsResponse(BaseModel):
     epoch_amounts: List[EpochSchedule]
     total_rewarded: BalanceInfo
     token_metadata: Dict[str, TokenMetadata] = {}
+    wrapped_balances: List[WrappedTokenBalance] = []
 
 class EpochSeriesPoint(BaseModel):
     epoch_id: int

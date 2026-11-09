@@ -3492,6 +3492,8 @@ class InferenceService:
             except Exception:
                 pass
 
+            wrapped_balances = await self._get_wrapped_balances(address)
+
             return AssetsResponse(
                 address=address,
                 balances=balances,
@@ -3501,7 +3503,8 @@ class InferenceService:
                     "amount": str(total_rewarded),
                     "denom": "ngonka"
                 },
-                token_metadata=token_metadata
+                token_metadata=token_metadata,
+                wrapped_balances=wrapped_balances
             )
 
         except Exception as e:
@@ -3515,6 +3518,34 @@ class InferenceService:
                 total_vesting=[],
                 epoch_amounts=[]
             )
+
+    async def _get_wrapped_balances(self, address: str) -> List[Dict[str, Any]]:
+        """Non-zero bridged CW20 balances; a failure here must not hide the bank balances."""
+        try:
+            data = await self.client.get_wrapped_token_balances(address)
+        except Exception as e:
+            logger.warning(f"Failed to fetch wrapped token balances for {address}: {e}")
+            return []
+
+        result = []
+        for entry in data.get("balances", []) or []:
+            try:
+                if int(entry.get("balance", "0") or "0") <= 0:
+                    continue
+                decimals = int(entry.get("decimals", "0") or "0")
+            except (ValueError, TypeError):
+                continue
+            info = entry.get("token_info", {}) or {}
+            result.append({
+                "symbol": entry.get("symbol", "") or "",
+                "balance": str(entry.get("balance", "0")),
+                "decimals": decimals,
+                "formatted_balance": str(entry.get("formatted_balance", "")),
+                "origin_chain": (info.get("chainId", "") or "").capitalize(),
+                "origin_contract": info.get("contractAddress", "") or "",
+                "wrapped_contract": info.get("wrappedContractAddress", "") or "",
+            })
+        return result
 
     async def get_transaction_by_address(self, address: str, limit: int = 20, offset: int = 0) -> AddressTransactionsResponse:
         total = await self.cache_db.get_transactions_by_address_count(address)

@@ -733,6 +733,12 @@ class GonkaClient:
     async def get_balances(self, address: str) -> Dict[str, Any]:
         return await self._make_request(f"/chain-api/cosmos/bank/v1beta1/balances/{address}")
 
+    async def get_wrapped_token_balances(self, address: str) -> Dict[str, Any]:
+        """Bridged CW20 balances held by an address"""
+        return await self._make_request(
+            f"/chain-api/productscience/inference/inference/wrapped_token_balances/{address}"
+        )
+
     async def get_denom_trace(self, denom_hash: str) -> Dict[str, Any]:
         return await self._make_request(
             f"/chain-api/ibc/apps/transfer/v1/denom_traces/{denom_hash}"

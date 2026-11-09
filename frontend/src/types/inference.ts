@@ -308,6 +308,17 @@ export interface AssetsResponse {
   epoch_amounts: EpochSchedule[];
   total_rewarded: BalanceInfo;
   token_metadata?: Record<string, TokenMetadata>;
+  wrapped_balances?: WrappedTokenBalance[];
+}
+
+export interface WrappedTokenBalance {
+  symbol: string;
+  balance: string;
+  decimals: number;
+  formatted_balance: string;
+  origin_chain: string;
+  origin_contract: string;
+  wrapped_contract: string;
 }
 
 export interface EpochSeriesPoint {

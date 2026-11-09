@@ -14,6 +14,10 @@ interface AddressProps {
 
 type TabType = 'transfers' | 'transactions'
 
+function shortAddress(addr: string): string {
+  return addr.length > 16 ? `${addr.slice(0, 10)}…${addr.slice(-6)}` : addr
+}
+
 function getInitialTab(): TabType {
   const tab = new URLSearchParams(window.location.search).get('tab')
   if (tab === 'transfers' || tab === 'transactions') return tab
@@ -42,6 +46,8 @@ export function Address({ address }: AddressProps) {
 
   const otherTokens = (assets?.balances ?? []).filter(b => b.denom !== 'ngonka')
   const tokenMetadata = assets?.token_metadata ?? {}
+  const wrappedTokens = assets?.wrapped_balances ?? []
+  const tokenCount = otherTokens.length + wrappedTokens.length
 
   const handleBack = () => {
     const params = new URLSearchParams(window.location.search)
@@ -92,7 +98,7 @@ export function Address({ address }: AddressProps) {
             ))}
           </div>
 
-          {otherTokens.length > 0 && (
+          {tokenCount > 0 && (
             <div className="surface-inset mt-2.5 sm:mt-4 overflow-hidden">
               <button
                 type="button"
@@ -101,7 +107,7 @@ export function Address({ address }: AddressProps) {
                 aria-expanded={tokensExpanded}
               >
                 <span className="text-[10px] sm:text-[10.5px] font-semibold text-slate-500 uppercase tracking-[0.14em]">
-                  Other Tokens ({otherTokens.length})
+                  Other Tokens ({tokenCount})
                 </span>
                 <FiChevronDown
                   className={`shrink-0 text-slate-500 transition-transform ${tokensExpanded ? 'rotate-180' : ''}`}
@@ -129,6 +135,22 @@ export function Address({ address }: AddressProps) {
                       </div>
                     )
                   })}
+                  {wrappedTokens.map(token => (
+                    <div
+                      key={token.wrapped_contract}
+                      className="flex items-center justify-between gap-3 px-3 sm:px-5 py-3 border-b border-white/[0.04] last:border-b-0"
+                    >
+                      <div className="text-sm sm:text-base font-bold tabular-nums text-slate-50 break-all">
+                        {token.formatted_balance} {token.symbol || shortAddress(token.origin_contract)}
+                      </div>
+                      <div className="text-right text-[10px] sm:text-[11px] text-slate-500 leading-tight">
+                        <div>Bridged · {token.origin_chain}</div>
+                        <div className="font-mono" title={token.wrapped_contract}>
+                          {shortAddress(token.wrapped_contract)}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
