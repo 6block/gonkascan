@@ -605,20 +605,20 @@ export interface TransactionDetailResponse {
   }
 }
 
+export interface H100ModelEquivalent {
+  model_id: string;
+  raw_poc_weight: number;
+  reference_poc_per_h100: number;
+  h100_equivalent: number;
+}
+
 export interface H100BaselineResponse {
-  h100_baseline: number | null;
-  denominator: number | null;
-  sample_size?: number;
-  reference_model?: string;
-  calculation_method?: string;
-  total_weight?: number;
-  node_count?: number;
-  card_count?: number;
-  model_ids?: string[];
-  epoch_index?: number;
-  mixed_hosts_included?: boolean;
-  samples_min?: number;
-  samples_max?: number;
-  error?: string;
+  /** Network H100 equivalent, unrounded. */
+  h100_baseline: number;
+  epoch_index: number;
+  poc_window_seconds: number;
+  reference_model: string;
+  calculation_method: string;
+  models: H100ModelEquivalent[];
 }
 

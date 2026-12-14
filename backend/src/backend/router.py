@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import Optional, Any
+from backend.h100_equivalent import H100EquivalentUnavailable
 from backend.models import (
     InferenceResponse,
     ParticipantDetailsResponse,
@@ -74,12 +75,10 @@ async def get_epoch_inference_stats(epoch_id: int, height: Optional[int] = None)
 @router.get("/inference/h100-baseline/{epoch_index}", response_model=H100BaselineResponse)
 async def get_h100_baseline(epoch_index: int):
     """
-    Get H100 baseline for specified epoch
+    Get the network H100 equivalent for the specified epoch (0 = current).
 
-    v0.2.16+ dynamic calculation:
-    - Based on median weight of pure H100 80GB HBM3 hosts
-    - Only use fixed coefficient models as reference
-    - Fallback to previous epoch when host count <3
+    Sum over models of raw PoC weight / H100 benchmark reference PoC, per
+    gonka-docs dashboard-maintainer-memo-h100-equivalent.
     """
     if inference_service is None:
         raise HTTPException(status_code=503, detail="Service not initialized")
@@ -90,6 +89,8 @@ async def get_h100_baseline(epoch_index: int):
     try:
         result = await inference_service.get_h100_baseline(epoch_index)
         return H100BaselineResponse(**result)
+    except H100EquivalentUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"H100 equivalent unavailable: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to calculate H100 baseline: {str(e)}")
 

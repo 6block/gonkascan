@@ -4898,44 +4898,17 @@ class InferenceService:
         except Exception as e:
             logger.error(f"Error during epoch total rewards repair: {e}")
 
-    async def get_h100_baseline(self, epoch_index: int, _depth: int = 0, enable_validator_filter: bool = True) -> Dict[str, Any]:
+    async def get_h100_baseline(self, epoch_index: int) -> Dict[str, Any]:
         """
-        Calculate H100 baseline for specified epoch (v0.2.16+ official algorithm)
+        Network H100 equivalent for an epoch (0 means current epoch).
 
-        Using new calculation method:
-        - Based on poc_weight × effective_coefficient for each node in each model
-        - Include mixed hosts (no longer require pure H100 hosts)
-        - Count each H100 80GB HBM3 card
-        - Only count nodes with INFERENCE status
-        - Only count nodes of active validators
-
-        Args:
-            epoch_index: epoch index (0 means current epoch)
-            _depth: internal recursion depth tracking
-
-        Returns:
-            {
-                "h100_baseline": float,        # total_weight / denominator
-                "denominator": float,          # median (weight_per_h100)
-                "total_weight": int,           # epoch total weight
-                "sample_size": int,            # sample count (H100 card count)
-                "node_count": int,             # node count
-                "card_count": int,             # H100 80GB HBM3 card count
-                "model_ids": list,             # models participating in calculation
-                "epoch_index": int,
-                "calculation_method": str,
-                "mixed_hosts_included": bool   # whether mixed hosts are included
-            }
+        Per-model raw PoC weight divided by the H100 benchmark reference, summed
+        over models. Raises H100EquivalentUnavailable when it cannot be published.
+        See backend.h100_equivalent for the formula.
         """
-        from backend.h100_baseline_v0216 import calculate_h100_baseline_v0216
+        from backend.h100_equivalent import calculate_h100_equivalent
 
-        return await calculate_h100_baseline_v0216(
-            client=self.client,
-            epoch_index=epoch_index,
-            max_fallback_depth=10,
-            _depth=_depth,
-            enable_validator_filter=enable_validator_filter
-        )
+        return await calculate_h100_equivalent(self.client, epoch_index)
 
     async def check_participant_fees(self) -> Dict[str, Any]:
         """

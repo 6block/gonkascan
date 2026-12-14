@@ -565,12 +565,20 @@ class MarketStats(BaseModel):
     # or when both the API and the on-chain fallback are unreachable.
     dex_stats: Optional[DexStats] = None
 
+class H100ModelEquivalent(BaseModel):
+    model_id: str
+    raw_poc_weight: int
+    reference_poc_per_h100: float
+    h100_equivalent: float
+
 class H100BaselineResponse(BaseModel):
+    # Network H100 equivalent, unrounded (round only for display)
     h100_baseline: float
-    denominator: float
-    sample_size: int
+    epoch_index: int
+    poc_window_seconds: float
     reference_model: str
     calculation_method: str
+    models: List[H100ModelEquivalent]
 
 class FeePayerInfo(BaseModel):
     """Details of a single paying warm key"""

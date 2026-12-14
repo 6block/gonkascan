@@ -94,13 +94,8 @@ function App() {
   const displayEpochId = selectedEpochId ?? currentEpochId
   const { data: h100BaselineData } = useH100Baseline(displayEpochId ?? undefined)
 
-  // 动态计算 H100 等效值
-  const weightToH100 = (weight: number): number => {
-    if (!h100BaselineData?.denominator || h100BaselineData.denominator === 0) {
-      return 0
-    }
-    return weight / h100BaselineData.denominator
-  }
+  // 全网 H100 等效值（后端按各模型 raw PoC weight / H100 基准求和）；不可用时为 null
+  const h100Equivalent = h100BaselineData?.h100_baseline ?? null
 
   const estimatedBlock = useEstimatedBlock(
     data?.current_block_height ?? 0,
@@ -657,10 +652,14 @@ function App() {
 
                     <div className="lg:border-l lg:border-white/[0.06] lg:pl-6">
                       <StatItem label="Equivalent H100" subText="">
-                        {Math.round(weightToH100(
-                          data.participants.reduce((sum, p) => sum + p.weight, 0),
-                        )).toLocaleString()}{' '}
-                        <span className="text-sm font-semibold text-slate-500">GPUs</span>
+                        {h100Equivalent === null ? (
+                          '—'
+                        ) : (
+                          <>
+                            {Math.round(h100Equivalent).toLocaleString()}{' '}
+                            <span className="text-sm font-semibold text-slate-500">GPUs</span>
+                          </>
+                        )}
                       </StatItem>
                     </div>
 
